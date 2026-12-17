@@ -1,5 +1,5 @@
 {
-  "version": "0.2.2",
+  "version": "0.2.3",
   "build": "2026-12-16",
-  "release": "Added separate Ultimate Chess 8x8 game mode and board editor"
+  "release": "Chessboard visual refresh, custom SVG piece artwork, and improved legal move/checkmate handling in Ultimate Chess"
 }
