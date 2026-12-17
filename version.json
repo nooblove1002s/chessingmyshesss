@@ -1,5 +1,5 @@
 {
-  "version": "0.2.1",
-  "build": "2026-11-21",
-  "release": "Board visibility fix, visible build status, contextual combinations and AI difficulty selector"
+  "version": "0.2.2",
+  "build": "2026-12-16",
+  "release": "Added separate Ultimate Chess 8x8 game mode and board editor"
 }
