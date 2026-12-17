@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1220"><title>ULTIMATE CHESS · CHAOS CHESS</title>
+<style>
+:root{color-scheme:dark;--bg:#091321;--panel:#122238;--panel2:#1a304a;--cyan:#4be1ef;--gold:#f6bd55;--line:#2a4561;--muted:#a9bfd2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -15%,#21415d,var(--bg) 58%);color:#edf7ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;background:#091321ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.brand{font-weight:1000;letter-spacing:1.5px}.brand span{color:var(--cyan)}a,button,select,input{font:inherit}a{color:var(--cyan);text-decoration:none;font-weight:800;font-size:13px}
+main{max-width:1250px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}.panel{background:linear-gradient(155deg,#172b43,#101d30);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 12px 30px #0004}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.muted{color:var(--muted);font-size:13px;line-height:1.45}h2,h3{margin:0 0 8px}.board-frame{max-width:760px;margin:auto;padding:7px;border:2px solid #38526c;border-radius:13px;background:#07101c}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;touch-action:manipulation}
+.sq{position:relative;display:grid;place-items:center;min-width:0;min-height:0;border:0;border-radius:0;padding:0;cursor:pointer;aspect-ratio:1}
+.sq.light{background:#d7e1e9}.sq.dark{background:#617c95}.sq.selected{outline:3px solid var(--gold);outline-offset:-3px;z-index:1}.sq.target:after{content:"";position:absolute;width:27%;height:27%;border-radius:50%;background:#163a5eaa}.sq.capture:after{content:"";position:absolute;inset:4px;border:3px solid #f4a54f;border-radius:50%}
+.piece{font-size:clamp(21px,5.2vw,52px);line-height:1;z-index:1;user-select:none;text-shadow:0 2px 3px #0007}.white{color:#fff}.black{color:#152337;text-shadow:0 1px 2px #fff8}.coords{position:absolute;top:1px;left:3px;font-size:9px;color:#172c40aa;pointer-events:none}.sq.dark .coords{color:#fff9}
+.side{display:flex;flex-direction:column;gap:12px}.turn{font-size:20px;font-weight:900;color:var(--cyan)}button,select{border:1px solid #385674;background:#203a56;color:#f3f8ff;border-radius:9px;padding:9px 11px;font-weight:750}button{cursor:pointer}button:hover,a:hover{border-color:var(--cyan);filter:brightness(1.12)}button.active{border-color:var(--gold);background:#574323}.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.controls button{font-size:12px}.tabs{display:flex;gap:7px;margin-bottom:12px}.tabs button{flex:1}.palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.palette button{padding:7px 2px;font-size:22px}.palette button small{display:block;font-size:9px;color:var(--muted)}label{display:block;margin:8px 0 4px;font-size:12px;color:var(--muted)}select{width:100%}.status{min-height:38px;padding:9px 10px;background:#0c1929;border:1px solid #29445f;border-radius:9px;font-size:12px;color:#c8d9e8}.note{font-size:11px;color:#9fb4c8;line-height:1.45}.log{max-height:150px;overflow:auto;font-size:12px;color:#c2d2e0}.log div{padding:4px 0;border-bottom:1px solid #294057}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:9px}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}.panel{padding:11px}.board-frame{padding:4px}}
+</style></head>
+<body>
+<header><div class="brand">CHAOS CHESS <span>· ULTIMATE</span></div><a href="./index.html">← ORIGINAL CHAOS CHESS</a></header>
+<main>
+<section class="panel">
+ <div class="topline"><div><h2>8×8 Battleboard</h2><div class="muted" id="help">Select a piece, then select a highlighted square.</div></div><strong id="modeLabel">PLAY</strong></div>
+ <div class="board-frame"><div id="board" role="grid" aria-label="8 by 8 chess board"></div></div>
+ <p class="note">This is a separate game mode. Its 8×8 board and position are independent from the original 16×16 Chaos Chess battlefield.</p>
+</section>
+<aside class="side">
+ <section class="panel">
+  <div class="tabs"><button id="playTab" class="active">Play</button><button id="editTab">Board Editor</button></div>
+  <div class="muted">CURRENT TURN</div><div class="turn" id="turn">WHITE</div><div class="status" id="status">White to move. Choose a piece.</div>
+  <div id="playControls"><label for="difficulty">AI opponent</label><select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option><option value="god">God</option></select><div class="note" style="margin-top:7px">The AI evaluates material, piece activity and available moves. It uses the same movement definitions as the board.</div></div>
+  <div id="editControls" hidden>
+   <label>Piece to place</label><div class="palette" id="palette"></div>
+   <label for="pieceColor">Piece color</label><select id="pieceColor"><option value="w">White</option><option value="b">Black</option></select>
+   <div class="controls" style="margin-top:9px"><button id="erase">Erase square</button><button id="clear">Clear board</button><button id="standard">Starting setup</button><button id="save">Save position</button><button id="load">Load position</button><button id="playEdited">Play this position</button></div>
+   <label for="sideToMove">Side to move</label><select id="sideToMove"><option value="w">White</option><option value="b">Black</option></select>
+   <p class="note">Tap any square to place the selected piece. You can put pieces anywhere, including multiple kings or no kings. Custom positions are sandbox setups, not necessarily legal tournament positions.</p>
+  </div>
+ </section>
+ <section class="panel wide"><h3>Game controls</h3><div class="controls"><button id="reset">Reset game</button><button id="undo">Undo move</button><button id="flip">Flip board</button><button id="export">Export position</button></div><div class="log" id="log" style="margin-top:10px"></div></section>
+</aside>
+</main>
+<script>
+const $=id=>document.getElementById(id), glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const types=['K','Q','R','B','N','P'];let board=Array(64).fill(null),turn='w',selected=-1,legal=[],mode='play',palettePiece='Q',flip=false,gameOver=false,history=[];
+const name={K:'King',Q:'Queen',R:'Rook',B:'Bishop',N:'Knight',P:'Pawn'};
+const ix=(x,y)=>y*8+x,inside=(x,y)=>x>=0&&x<8&&y>=0&&y<8,side=p=>p===p.toUpperCase()?'w':'b';
+function initial(){board=Array(64).fill(null);const back=['R','N','B','Q','K','B','N','R'];for(let x=0;x<8;x++){board[ix(x,0)]=back[x].toLowerCase();board[ix(x,1)]='p';board[ix(x,6)]='P';board[ix(x,7)]=back[x];}turn='w';selected=-1;legal=[];gameOver=false;history=[];log('Standard 8×8 position loaded.');render();}
+function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d);}
+function movesFrom(pos,b=board){const p=b[pos];if(!p)return[];const x=pos%8,y=Math.floor(pos/8),s=side(p),t=p.toUpperCase(),out=[];const add=(a,c)=>{if(!inside(a,c))return false;const q=b[ix(a,c)];if(!q){out.push(ix(a,c));return true;}if(side(q)!==s)out.push(ix(a,c));return false;};const ray=(dx,dy)=>{let a=x+dx,c=y+dy;while(inside(a,c)){if(!add(a,c))break;a+=dx;c+=dy;}};
+if(t==='P'){const d=s==='w'?-1:1,start=s==='w'?6:1;if(inside(x,y+d)&&!b[ix(x,y+d)]){out.push(ix(x,y+d));if(y===start&&!b[ix(x,y+2*d)])out.push(ix(x,y+2*d));}for(const dx of [-1,1])if(inside(x+dx,y+d)&&b[ix(x+dx,y+d)]&&side(b[ix(x+dx,y+d)])!==s)out.push(ix(x+dx,y+d));}
+if(t==='N')for(const [dx,dy] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(x+dx,y+dy);
+if(t==='K')for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(dx||dy)add(x+dx,y+dy);
+if(t==='R'||t==='Q'){ray(1,0);ray(-1,0);ray(0,1);ray(0,-1);}
+if(t==='B'||t==='Q'){ray(1,1);ray(1,-1);ray(-1,1);ray(-1,-1);}
+return out;}
+function allMoves(s,b=board){const a=[];for(let i=0;i<64;i++)if(b[i]&&side(b[i])===s)for(const to of movesFrom(i,b))a.push({from:i,to});return a;}
+function score(b){let v=0,vals={P:100,N:320,B:335,R:500,Q:900,K:20000};for(let i=0;i<64;i++)if(b[i]){let p=b[i],s=side(p),t=p.toUpperCase(),x=i%8,y=Math.floor(i/8);let center=7-(Math.abs(3.5-x)+Math.abs(3.5-y));let n=vals[t]+center*(t==='K'?1: t==='P'?3:5);v+=(s==='b'?n:-n);}return v;}
+function moved(b,m){let n=b.slice();n[m.to]=n[m.from];n[m.from]=null;return n;}
+function aiMove(){const moves=allMoves('b');if(!moves.length)return null;const level=$('difficulty').value;if(level==='easy')return moves[Math.floor(Math.random()*moves.length)];let ranked=moves.map(m=>({m,v:score(moved(board,m))}));ranked.sort((a,b)=>b.v-a.v);if(level==='normal')return ranked[Math.floor(Math.random()*Math.min(3,ranked.length))].m;if(level==='hard')return ranked[0].m;
+let best=ranked[0],bestValue=-Infinity;for(const item of ranked.slice(0,Math.min(12,ranked.length))){const next=moved(board,item.m),reply=allMoves('w',next);let worst=Infinity;for(const r of reply.slice(0,24)){worst=Math.min(worst,score(moved(next,r)));}const value=reply.length?-worst:score(next);if(value>bestValue){bestValue=value;best=item;}}return best.m;}
+function playMove(to){if(selected<0||!legal.includes(to))return;const p=board[selected],captured=board[to];history.push({board:board.slice(),turn});board[to]=p;board[selected]=null;if(p.toUpperCase()==='P'&&(Math.floor(to/8)===0||Math.floor(to/8)===7))board[to]=side(p)==='w'?'Q':'q';log((turn==='w'?'WHITE':'BLACK')+' '+name[p.toUpperCase()]+' → '+String.fromCharCode(97+to%8)+(8-Math.floor(to/8))+(captured?' · capture':''));
+selected=-1;legal=[];if(captured&&captured.toUpperCase()==='K'){gameOver=true;$('status').textContent=(turn==='w'?'White':'Black')+' captured the opposing King.';render();return;}turn=turn==='w'?'b':'w';render();if(turn==='b'&&!gameOver){$('status').textContent='AI is choosing a move…';setTimeout(()=>{const m=aiMove();if(!m){gameOver=true;$('status').textContent='AI has no available moves.';render();return;}const cp=board[m.to];history.push({board:board.slice(),turn});board[m.to]=board[m.from];board[m.from]=null;if(cp&&cp.toUpperCase()==='K'){gameOver=true;$('status').textContent='Black captured the White King.';}else{$('status').textContent='Your turn.';turn='w';}log('BLACK AI moved to '+String.fromCharCode(97+m.to%8)+(8-Math.floor(m.to/8)));render();},180);}}
+function render(){const el=$('board');el.innerHTML='';for(let row=0;row<8;row++)for(let col=0;col<8;col++){let x=flip?7-col:col,y=flip?7-row:row,pos=ix(x,y),p=board[pos],sq=document.createElement('button');sq.className='sq '+((x+y)%2?'dark':'light');if(selected===pos)sq.classList.add('selected');if(legal.includes(pos))sq.classList.add(p?'capture':'target');if(col===0||row===7){let c=document.createElement('span');c.className='coords';c.textContent=col===0?(8-y):String.fromCharCode(97+x);sq.append(c);}if(p){let span=document.createElement('span');span.className='piece '+(side(p)==='w'?'white':'black');span.textContent=glyph[p]||'?';sq.append(span);}sq.addEventListener('click',()=>clickSquare(pos));el.append(sq);} $('turn').textContent=turn==='w'?'WHITE':'BLACK';$('modeLabel').textContent=mode==='play'?'PLAY':'EDITOR';}
+function clickSquare(pos){if(mode==='edit'){board[pos]=($('pieceColor').value==='w'?palettePiece:palettePiece.toLowerCase());render();return;}if(gameOver||turn!=='w')return;if(selected>=0&&legal.includes(pos)){playMove(pos);return;}if(board[pos]&&side(board[pos])==='w'){selected=pos;legal=movesFrom(pos);$('status').textContent='Selected '+name[board[pos].toUpperCase()]+'. Choose a highlighted square.';}else{selected=-1;legal=[];}$('help').textContent='Tap a highlighted square to move.';render();}
+function setMode(m){mode=m;$('playTab').classList.toggle('active',m==='play');$('editTab').classList.toggle('active',m==='edit');$('playControls').hidden=m!=='play';$('editControls').hidden=m!=='edit';$('help').textContent=m==='edit'?'Choose a piece, then tap any square to place it.':'Select a piece, then select a highlighted square.';selected=-1;legal=[];render();}
+function buildPalette(){const el=$('palette');for(const t of types){const b=document.createElement('button');b.innerHTML=glyph[t]+'<small>'+name[t]+'</small>';b.onclick=()=>{palettePiece=t;[...el.children].forEach(x=>x.classList.remove('active'));b.classList.add('active');};if(t==='Q')b.classList.add('active');el.append(b);}}
+$('playTab').onclick=()=>setMode('play');$('editTab').onclick=()=>setMode('edit');$('reset').onclick=()=>{initial();$('status').textContent='New standard game. White to move.';};$('undo').onclick=()=>{const h=history.pop();if(h){board=h.board;turn=h.turn;gameOver=false;selected=-1;legal=[];$('status').textContent='Last move undone.';render();}};$('flip').onclick=()=>{flip=!flip;render();};$('erase').onclick=()=>{selected=-1;legal=[];window.eraseNext=true;$('status').textContent='Tap a square to erase it.';};$('board').addEventListener('click',()=>{});$('clear').onclick=()=>{board=Array(64).fill(null);render();};$('standard').onclick=initial;$('save').onclick=()=>{localStorage.setItem('chaosUltimatePosition',JSON.stringify({board,turn}));$('status').textContent='Position saved in this browser.';};$('load').onclick=()=>{try{const v=JSON.parse(localStorage.getItem('chaosUltimatePosition'));if(v&&Array.isArray(v.board)&&v.board.length===64){board=v.board;turn=v.turn==='b'?'b':'w';render();$('status').textContent='Saved position loaded.';}}catch(e){$('status').textContent='No valid saved position found.';}};$('playEdited').onclick=()=>{turn=$('sideToMove').value;gameOver=false;setMode('play');$('status').textContent='Custom position loaded. '+(turn==='w'?'White':'Black')+' to move.';};
+$('export').onclick=()=>{const text=board.map((p,i)=>p||'1').join('');const payload=JSON.stringify({board,turn});if(navigator.clipboard?.writeText)navigator.clipboard.writeText(payload).then(()=>$('status').textContent='Position data copied.').catch(()=>$('status').textContent=payload);else $('status').textContent=payload;};
+$('board').addEventListener('click',e=>{if(window.eraseNext){const sq=e.target.closest('.sq');if(sq){const all=[...$('board').children],pos=all.indexOf(sq),row=Math.floor(pos/8),col=pos%8,x=flip?7-col:col,y=flip?7-row:row;board[ix(x,y)]=null;window.eraseNext=false;render();}}});
+buildPalette();initial();$('status').textContent='Separate 8×8 mode ready. White to move.';
+</script></body></html>
